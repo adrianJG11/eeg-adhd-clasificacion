@@ -8,6 +8,71 @@
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 [![Abrir EEGScope](https://img.shields.io/badge/Abrir-EEGScope-2563EB)](https://app.eegscope.dev)
 
+[Research Summary (English)](#research-summary-english) · [Documentación original (Español)](#documentación-en-español)
+
+## Research Summary (English)
+
+### Objective
+
+EEGScope is an academic Bachelor's Thesis (*Trabajo de Fin de Grado* in Computer Engineering, University of Burgos) that investigates and compares classical Machine Learning and Deep Learning pipelines for binary classification of multi-channel EEG recordings into **ADHD** and **Control** classes. Alongside the offline experimental pipeline, the repository includes a full-stack web application (FastAPI, Celery, Redis, PostgreSQL, React/TypeScript) for uploading EEG datasets, running asynchronous training jobs, tracking experiments, and performing inference with reference or user-trained models.
+
+### Dataset
+
+Experiments use the Kaggle distribution of the [IEEE DataPort EEG Data for ADHD/Control Children](https://ieee-dataport.org/open-access/eeg-data-adhd-control-children) dataset:
+
+- **Subjects:** 121 pediatric subjects (`ADHD` and `Control`).
+- **Channels:** 19 electrodes following the 10–20 system (`Fp1, Fp2, F3, F4, C3, C4, P3, P4, O1, O2, F7, F8, T7, T8, P7, P8, Fz, Cz, Pz`).
+- **Sampling rate:** 128 Hz.
+- **Segmentation and preprocessing:**
+  - **Classical ML pipeline:** 15 s windows (`1,920` samples, 50% overlap / step `960`), yielding **2,079 epochs** and **458 combined features** (228 time-domain statistics + 230 Welch PSD spectral features across delta, theta, alpha, beta, and gamma bands), without bandpass filtering or z-scoring.
+  - **Deep Learning pipeline:** 4th-order Butterworth bandpass filter (`0.5–50 Hz`) and per-subject channel-wise z-score normalization, segmented into 4 s windows (`512` samples, 50% overlap / step `256`), yielding **8,279 epochs** of shape `(512, 19)`.
+
+### Experimental Pipeline & Validation Methodology
+
+```mermaid
+flowchart LR
+    EEG["19-Channel EEG (128 Hz)\n121 Subjects (ADHD / Control)"] --> Split["5-Fold StratifiedGroupKFold\nSubject-Disjoint Splits"]
+    Split -->|"15 s windows (2,079 epochs)\n458 Time + Welch PSD features"| ML["Classical ML\nRF, XGBoost, SVC, k-NN, LogReg"]
+    Split -->|"0.5-50 Hz filter + z-score\n4 s windows (8,279 epochs)"| DL["Deep Learning\n1D CNN, CNN-LSTM, EEGNet"]
+    ML --> Eval["Epoch-Level CV Metrics\n& Reference Model Export"]
+    DL -->|"Inner subject validation:\nearly stopping & threshold"| Eval
+```
+
+- **Cross-subject splitting:** Both paradigms are evaluated with **5-fold `StratifiedGroupKFold`** grouped by subject `ID`, ensuring zero subject overlap between training and test folds.
+- **Classical ML (5 models):** Logistic Regression, RBF-kernel SVC, k-Nearest Neighbors (each wrapped in a `StandardScaler` pipeline inside CV to prevent leakage), Random Forest, and XGBoost, with balanced class/sample weighting.
+- **Deep Learning (3 architectures):** 1D CNN (`cnn_1d`), CNN-LSTM (`cnn_lstm`), and EEGNet (`eegnet`), trained in TensorFlow/Keras using Adam (`lr = 3e-4`, `clipnorm = 1.0`), label-smoothed binary cross-entropy (`0.05`), balanced class weights, dropout (`0.4`), `EarlyStopping` (patience 4), and `ReduceLROnPlateau`. Within each outer training fold, a **subject-disjoint inner validation split** selects early stopping and calibrates the decision threshold (`0.20–0.80`, maximizing balanced accuracy with weighted F1 tie-break).
+- **Model selection:** Reference models (`random_forest` for ML and `cnn_1d` for DL) are selected by mean epoch-level weighted F1 across the 5 outer folds.
+
+### Model Evaluation Results
+
+Metrics below are extracted directly from [`results/ml_cv_summary.csv`](results/ml_cv_summary.csv) and [`results/dl_cv_summary.csv`](results/dl_cv_summary.csv) (5-fold subject-disjoint cross-validation, epoch-level `mean ± std`; precision, recall, and F1 are weighted):
+
+| Family | Model | Accuracy | Balanced Accuracy | Precision (W) | Recall (W) | F1 (W) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Deep Learning | **1D CNN (`cnn_1d`)** | 0.8037 ± 0.0759 | 0.8046 ± 0.0756 | 0.8187 ± 0.0651 | 0.8037 ± 0.0759 | **0.8014 ± 0.0776** |
+| Classical ML | **Random Forest** | 0.7886 ± 0.0582 | 0.7825 ± 0.0558 | 0.7927 ± 0.0572 | 0.7886 ± 0.0582 | **0.7872 ± 0.0578** |
+| Deep Learning | CNN-LSTM (`cnn_lstm`) | 0.7901 ± 0.0215 | 0.7863 ± 0.0240 | 0.8088 ± 0.0139 | 0.7901 ± 0.0215 | 0.7864 ± 0.0228 |
+| Classical ML | XGBoost | 0.7751 ± 0.0562 | 0.7722 ± 0.0513 | 0.7794 ± 0.0522 | 0.7751 ± 0.0562 | 0.7746 ± 0.0554 |
+| Classical ML | RBF SVC | 0.7537 ± 0.0423 | 0.7489 ± 0.0467 | 0.7573 ± 0.0425 | 0.7537 ± 0.0423 | 0.7520 ± 0.0448 |
+| Classical ML | k-NN | 0.7373 ± 0.0578 | 0.7275 ± 0.0611 | 0.7404 ± 0.0580 | 0.7373 ± 0.0578 | 0.7338 ± 0.0589 |
+| Deep Learning | EEGNet (`eegnet`) | 0.7435 ± 0.1336 | 0.7408 ± 0.1525 | 0.8021 ± 0.0857 | 0.7435 ± 0.1336 | 0.7141 ± 0.1835 |
+| Classical ML | Logistic Regression | 0.6885 ± 0.0756 | 0.6866 ± 0.0839 | 0.6926 ± 0.0827 | 0.6885 ± 0.0756 | 0.6878 ± 0.0779 |
+
+For Deep Learning models, mean outer-fold test loss and inner-validation calibrated thresholds were `0.5601 ± 0.1601` / `0.358 ± 0.2061` (`cnn_1d`), `0.6224 ± 0.1106` / `0.422 ± 0.1724` (`cnn_lstm`), and `0.6576 ± 0.4251` / `0.588 ± 0.1870` (`eegnet`).
+
+### Limitations
+
+- **Academic prototype without clinical validation:** Not certified or intended for medical diagnosis or clinical decision support.
+- **Single-cohort sample size:** Evaluated on 121 subjects from a single public dataset with no external or multi-center validation set.
+- **Pipeline-level comparison:** ML and DL pipelines use different window lengths (15 s vs. 4 s) and preprocessing (raw signal vs. bandpass filtering + per-subject z-score), so differences reflect end-to-end pipelines rather than architecture alone.
+- **Inter-subject variability and threshold sensitivity:** Cross-subject folds exhibit notable variance (particularly `eegnet`, F1 std `0.1835`, and `cnn_1d` fold thresholds ranging from `0.20` to `0.71`).
+- **Epoch-level CV vs. patient-level inference:** Reported CV metrics are computed per epoch; at inference time, the web application aggregates epoch predictions into a single recording-level outcome.
+- **Fixed acquisition requirements:** Reference models require the 19 specified 10–20 EEG channels sampled at 128 Hz.
+
+---
+
+## Documentación en español
+
 EEGScope es una aplicación web desarrollada como Trabajo de Fin de Grado en Ingeniería Informática en la Universidad de Burgos. Permite trabajar con señales EEG y comparar modelos de Machine Learning y Deep Learning para clasificarlas como TDAH o Control.
 
 El repositorio incluye la aplicación, los scripts de investigación, los resultados experimentales y enlaces a las fuentes consultadas.
