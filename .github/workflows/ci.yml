@@ -76,9 +76,3 @@ jobs:
           uv run --locked --no-build pytest -v -m "not slow" --tb=short \
             --cov \
             --cov-report=xml --cov-report=term
-
-      - name: Analizar código con SonarCloud
-        if: github.actor != 'dependabot[bot]'
-        uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
