@@ -1,10 +1,7 @@
 # EEGScope
 
-[![CI](https://github.com/ajg1005/eeg-adhd-clasificacion/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ajg1005/eeg-adhd-clasificacion/actions/workflows/ci.yml)
-[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=ajg1005_eeg-adhd-clasificacion&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=ajg1005_eeg-adhd-clasificacion)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=ajg1005_eeg-adhd-clasificacion&metric=coverage)](https://sonarcloud.io/summary/new_code?id=ajg1005_eeg-adhd-clasificacion)
-[![Licencia](https://img.shields.io/github/license/ajg1005/eeg-adhd-clasificacion)](LICENSE)
-[![Última release](https://img.shields.io/github/v/release/ajg1005/eeg-adhd-clasificacion?include_prereleases)](https://github.com/ajg1005/eeg-adhd-clasificacion/releases)
+[![CI](https://github.com/adrianJG11/eeg-adhd-clasificacion/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/adrianJG11/eeg-adhd-clasificacion/actions/workflows/ci.yml)
+[![Licencia](https://img.shields.io/github/license/adrianJG11/eeg-adhd-clasificacion)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 [![Abrir EEGScope](https://img.shields.io/badge/Abrir-EEGScope-2563EB)](https://app.eegscope.dev)
 
@@ -60,6 +57,14 @@ Metrics below are extracted directly from [`results/ml_cv_summary.csv`](results/
 
 For Deep Learning models, mean outer-fold test loss and inner-validation calibrated thresholds were `0.5601 ± 0.1601` / `0.358 ± 0.2061` (`cnn_1d`), `0.6224 ± 0.1106` / `0.422 ± 0.1724` (`cnn_lstm`), and `0.6576 ± 0.4251` / `0.588 ± 0.1870` (`eegnet`).
 
+#### Evaluation Figures
+
+![Classical ML 5-fold cross-subject F1 comparison](Figuras/cv_model_comparison_f1.png)
+
+![Classical ML cross-subject ROC curves](Figuras/roc_curves_ml_comparison.png)
+
+![1D CNN cross-subject ROC curve](Figuras/cnn_1d_tf_cv_roc_curve.png)
+
 ### Limitations
 
 - **Academic prototype without clinical validation:** Not certified or intended for medical diagnosis or clinical decision support.
@@ -99,7 +104,7 @@ Necesitas **Git y Docker con Docker Compose**, con soporte para contenedores Lin
 ### 1. Descargar el proyecto
 
 ```bash
-git clone https://github.com/ajg1005/eeg-adhd-clasificacion.git
+git clone https://github.com/adrianJG11/eeg-adhd-clasificacion.git
 cd eeg-adhd-clasificacion
 ```
 
@@ -255,7 +260,7 @@ npm run lint
 npm run build
 ```
 
-GitHub Actions ejecuta estas comprobaciones y SonarQube Cloud analiza el código. La cobertura publicada corresponde al código Python incluido en la medición, no al frontend.
+GitHub Actions ejecuta estas comprobaciones automáticamente en cada push y pull request (la configuración opcional de SonarQube Cloud se conserva en `sonar-project.properties`). La cobertura medida por `pytest --cov` corresponde al código Python, no al frontend.
 
 ## Tecnologías y estructura
 
