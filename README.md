@@ -1,6 +1,8 @@
 # EEGScope
 
 [![CI](https://github.com/adrianJG11/eeg-adhd-clasificacion/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/adrianJG11/eeg-adhd-clasificacion/actions/workflows/ci.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=adrianJG11_eeg-adhd-clasificacion&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=adrianJG11_eeg-adhd-clasificacion)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=adrianJG11_eeg-adhd-clasificacion&metric=coverage)](https://sonarcloud.io/summary/new_code?id=adrianJG11_eeg-adhd-clasificacion)
 [![Licencia](https://img.shields.io/github/license/adrianJG11/eeg-adhd-clasificacion)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 [![Abrir EEGScope](https://img.shields.io/badge/Abrir-EEGScope-2563EB)](https://app.eegscope.dev)
@@ -260,7 +262,7 @@ npm run lint
 npm run build
 ```
 
-GitHub Actions ejecuta estas comprobaciones automáticamente en cada push y pull request (la configuración opcional de SonarQube Cloud se conserva en `sonar-project.properties`). La cobertura medida por `pytest --cov` corresponde al código Python, no al frontend.
+GitHub Actions ejecuta estas comprobaciones y SonarQube Cloud analiza el código. La cobertura publicada corresponde al código Python incluido en la medición, no al frontend.
 
 ## Tecnologías y estructura
 
